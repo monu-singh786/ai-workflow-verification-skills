@@ -150,3 +150,57 @@ class Reconciliation(Case):
             self.check("plan.json", code=2)
         self.put("b", "x,id\n1,y\n")
         self.assertFalse(self.check("plan.json", code=1)["rows_compared"])
+
+
+class Deadline(Case):
+    slug = "document-deadline-change-tracker"
+
+    def snapshots(self):
+        for version in self.plan.values():
+            self.put(
+                version["source"],
+                "".join(
+                    "# " + i["section"] + "\n" + i["quote"] + "\n"
+                    for i in version["items"]
+                ),
+            )
+
+    def test_versions(self):
+        self.snapshots()
+        c = self.check("plan.json", code=1)["changes"]
+        self.assertEqual(c["poster"]["change"], "superseded_by_declared_replacement")
+        self.assertEqual(c["abstract"]["change"], "added")
+        self.assertIsNone(c["abstract"]["precise_current"])
+        self.plan["current"]["items"].pop()
+        self.snapshots()
+        self.check("plan.json")
+        self.plan["current"]["items"][0].pop("replaces")
+        self.assertEqual(
+            self.check("plan.json", code=1)["changes"]["poster"]["change"],
+            "changed_review",
+        )
+
+    def test_false_dates(self):
+        self.plan["current"]["items"].pop()
+        for text in [
+            "Example: 2030-01-01T10:00Z",
+            "Due: 2030-02-29T09:00Z",
+            "Due: 2030-01-01T10:00",
+            "Due: 2030-01-01T10:00-00:00",
+            "Due: 2030-01-01T10:00+01:60",
+        ]:
+            self.plan["current"]["items"][0]["quote"] = text
+            self.snapshots()
+            self.assertIsNone(
+                self.check("plan.json", code=1)["changes"]["poster"]["precise_current"]
+            )
+
+    def test_wrong_section_and_omission(self):
+        self.snapshots()
+        self.put("v1.md", "# Other\nDeadline: 2030-04-01T12:00Z\n")
+        self.check("plan.json", code=2)
+        self.snapshots()
+        self.plan["current"]["items"] = []
+        result = self.check("plan.json", code=1)
+        self.assertEqual(result["changes"]["poster"]["change"], "omitted_review")
+        self.assertEqual(result["current"]["uncatalogued_lines"], [2, 4])

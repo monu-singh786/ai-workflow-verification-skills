@@ -1,0 +1,31 @@
+{
+  "previous": {
+    "source": "v1.md",
+    "items": [
+      {
+        "id": "poster",
+        "section": "Poster",
+        "line": 2,
+        "quote": "Deadline: 2030-04-01T12:00Z"
+      }
+    ]
+  },
+  "current": {
+    "source": "v2.md",
+    "items": [
+      {
+        "id": "poster",
+        "section": "Poster",
+        "line": 2,
+        "quote": "Deadline: 2030-04-08T12:00Z",
+        "replaces": "poster"
+      },
+      {
+        "id": "abstract",
+        "section": "Abstract",
+        "line": 4,
+        "quote": "Due: 04/05/30"
+      }
+    ]
+  }
+}

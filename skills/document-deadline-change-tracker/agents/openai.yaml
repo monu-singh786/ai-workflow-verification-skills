@@ -1,0 +1,4 @@
+interface:
+  display_name: "Document Deadline & Change Tracker"
+  short_description: "Compare cited deadlines across two document versions"
+  default_prompt: "Use $document-deadline-change-tracker to compare two notices and flag dates needing clarification."
