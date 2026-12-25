@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Claim & Evidence Tracker"
+  short_description: "Check cited passages and flag stale evidence"
+  default_prompt: "Use $research-claim-evidence-tracker to audit my claim ledger and list unassessed citations."

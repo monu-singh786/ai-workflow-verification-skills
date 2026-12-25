@@ -1,0 +1,20 @@
+[
+  {
+    "id": "C1",
+    "claim": "Six seeds sprouted in trial A.",
+    "source": "trial.txt",
+    "sha256": "6a99ef1719fa405f537dab5a82ffd4f11e7fcf1e25ca6247a46911518d50394d",
+    "page": 2,
+    "quote": "Of 10 seeds, 6 sprouted.",
+    "assessment": "supported",
+    "reason": "The reported count matches the claim."
+  },
+  {
+    "id": "C2",
+    "claim": "All seeds sprouted.",
+    "source": "trial.txt",
+    "sha256": "6a99ef1719fa405f537dab5a82ffd4f11e7fcf1e25ca6247a46911518d50394d",
+    "page": 2,
+    "quote": "Of 10 seeds, 6 sprouted."
+  }
+]

@@ -204,3 +204,52 @@ class Deadline(Case):
         result = self.check("plan.json", code=1)
         self.assertEqual(result["changes"]["poster"]["change"], "omitted_review")
         self.assertEqual(result["current"]["uncatalogued_lines"], [2, 4])
+
+
+class Evidence(Case):
+    slug = "research-claim-evidence-tracker"
+
+    def trial(self):
+        self.put("trial.txt", "Trial A\fOf 10 seeds, 6 sprouted.\n")
+
+    def test_citation_is_not_support(self):
+        self.trial()
+        self.assertEqual(
+            self.check("--fingerprint", "trial.txt")["sha256"], self.plan[0]["sha256"]
+        )
+        result = self.check("plan.json", code=1)
+        self.assertEqual(result[1]["citation"], "matched")
+        self.assertEqual(result[1]["effective"], "not_assessed")
+        self.plan.pop()
+        self.check("plan.json")
+        self.plan[0]["page"] = 1
+        self.assertEqual(
+            self.check("plan.json", code=1)[0]["effective"], "not_assessed"
+        )
+
+    def test_stale_and_missing(self):
+        self.assertEqual(
+            self.check("plan.json", code=1)[0]["citation"], "missing_source"
+        )
+        self.trial()
+        self.put("trial.txt", "changed\fOf 10 seeds, 6 sprouted.\n")
+        result = self.check("plan.json", code=1)[0]
+        self.assertEqual(
+            (result["citation"], result["effective"]),
+            ("source_changed", "not_assessed"),
+        )
+        self.plan[0].pop("reason")
+        self.check("plan.json", code=2)
+
+    def test_export(self):
+        self.trial()
+        self.plan[0]["assessment"] = "partial"
+        self.plan[1].update(assessment="unsupported", reason="Only six of ten.")
+        self.plan.append({"id": "C3", "claim": " =1+2"})
+        result = self.check("plan.json", "--csv", "report.csv", code=1)
+        self.assertEqual(
+            [r["effective"] for r in result], ["partial", "unsupported", "not_assessed"]
+        )
+        with (self.root / "report.csv").open(newline="") as stream:
+            self.assertEqual(list(csv.DictReader(stream))[2]["claim"], "' =1+2")
+        self.check("plan.json", "--csv", "report.csv", code=2)
