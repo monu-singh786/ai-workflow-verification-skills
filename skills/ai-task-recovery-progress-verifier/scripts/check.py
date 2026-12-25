@@ -30,7 +30,11 @@ def local(name):
     require(label(name) and "\\" not in name, "expected a relative path")
     p = Path(name)
     require(
-        not p.anchor and p.parts and ".." not in p.parts and p.as_posix() == name,
+        not p.anchor
+        and p.parts
+        and ".." not in p.parts
+        and p.as_posix() == name
+        and ":" not in name,
         "unsafe path",
     )
     require(not any(x.is_symlink() for x in [p, *p.parents]), "symlink in path")

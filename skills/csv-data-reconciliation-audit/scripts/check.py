@@ -2,10 +2,11 @@
 
 import argparse
 import csv
-from collections import Counter
 import hashlib
+import io
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
 
@@ -32,7 +33,11 @@ def local(name):
     require(label(name) and "\\" not in name, "expected a relative path")
     p = Path(name)
     require(
-        not p.anchor and p.parts and ".." not in p.parts and p.as_posix() == name,
+        not p.anchor
+        and p.parts
+        and ".." not in p.parts
+        and p.as_posix() == name
+        and ":" not in name,
         "unsafe path",
     )
     require(not any(x.is_symlink() for x in [p, *p.parents]), "symlink in path")
@@ -42,7 +47,8 @@ def local(name):
 
 def table(name):
     path = local(name)
-    with path.open(encoding="utf-8-sig", newline="") as f:
+    raw = path.read_bytes()
+    with io.StringIO(raw.decode("utf-8-sig"), newline="") as f:
         rows = list(csv.reader(f, strict=True))
     require(len(rows) > 1, "need a header and data")
     header = rows.pop(0)
@@ -58,7 +64,7 @@ def table(name):
     return (
         header,
         [tuple(row) for row in rows],
-        hashlib.sha256(path.read_bytes()).hexdigest(),
+        hashlib.sha256(raw).hexdigest(),
     )
 
 
@@ -78,6 +84,10 @@ def main():
         isinstance(config, dict)
         and set(config) in ({"before", "after"}, {"before", "after", "lookup", "key"}),
         "invalid comparison plan",
+    )
+    require(
+        not local(config["before"]).samefile(local(config["after"])),
+        "provide distinct snapshots",
     )
     header, before, a = table(config["before"])
     actual, after, b = table(config["after"])
