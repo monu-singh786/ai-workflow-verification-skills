@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Task Recovery & Progress Verifier"
+  short_description: "Recheck saved outputs and plan a safe resume"
+  default_prompt: "Use $ai-task-recovery-progress-verifier to check my interrupted export and list safe next steps."
