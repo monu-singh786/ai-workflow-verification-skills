@@ -72,3 +72,10 @@ class Organizer(Case):
     def test_invalid_manifest(self):
         self.plan = []
         self.check("check", "plan.json", code=2)
+
+    def test_partial_batch_never_claims_existing_target(self):
+        self.put("existing.txt", "ready\n")
+        self.plan.append({**self.plan[0], "target": "existing.txt"})
+        result = self.check("copy", "plan.json")
+        self.assertEqual(result["created"], [self.plan[0]["target"]])
+        self.assertEqual([e["status"] for e in result["entries"]], ["match", "match"])

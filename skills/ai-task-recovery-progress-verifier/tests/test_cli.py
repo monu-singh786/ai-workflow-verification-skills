@@ -74,3 +74,9 @@ class Recovery(Case):
     def test_invalid_manifest(self):
         self.plan = []
         self.check("verify", "plan.json", code=2)
+
+    def test_lost_verified_file_never_enters_retry_queue(self):
+        self.plan["steps"][0]["outputs"] = {"lost.txt": sha("old")}
+        result = self.check("verify", "plan.json", code=1)
+        self.assertEqual(result["ready_for_review"], [])
+        self.assertEqual(result["steps"]["extract"]["state"], "uncertain")

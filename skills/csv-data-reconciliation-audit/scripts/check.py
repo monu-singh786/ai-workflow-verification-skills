@@ -45,10 +45,30 @@ def local(name):
     return p
 
 
+def validate_quotes(text):
+    # csv.reader(strict=True) still accepts stray quotes in unquoted fields.
+    start, quoted = True, False
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if c == '"':
+            if quoted and text[i + 1 : i + 2] == '"':
+                i += 1
+            elif quoted:
+                quoted = False
+            else:
+                require(start, "quote inside unquoted field")
+                quoted = True
+        start = not quoted and c in ",\r\n"
+        i += 1
+
+
 def table(name):
     path = local(name)
     raw = path.read_bytes()
-    with io.StringIO(raw.decode("utf-8-sig"), newline="") as f:
+    text = raw.decode("utf-8-sig")
+    validate_quotes(text)
+    with io.StringIO(text, newline="") as f:
         rows = list(csv.reader(f, strict=True))
     require(len(rows) > 1, "need a header and data")
     header = rows.pop(0)

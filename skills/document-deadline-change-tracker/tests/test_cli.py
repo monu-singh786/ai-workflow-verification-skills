@@ -88,3 +88,10 @@ class Deadline(Case):
     def test_invalid_manifest(self):
         self.plan = []
         self.check("plan.json", code=2)
+
+    def test_unchanged_instant_needs_review(self):
+        self.plan["current"]["items"].pop()
+        self.plan["current"]["items"][0]["quote"] = "Deadline: 2030-04-01T13:00+01:00"
+        self.snapshots()
+        changes = self.check("plan.json", code=1)["changes"]
+        self.assertEqual(changes["poster"]["change"], "changed_review")

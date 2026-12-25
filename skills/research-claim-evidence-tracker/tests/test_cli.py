@@ -84,3 +84,11 @@ class Evidence(Case):
     def test_invalid_manifest(self):
         self.plan = []
         self.check("plan.json", code=2)
+
+    def test_bad_page_and_duplicate_id(self):
+        self.trial()
+        self.plan[1]["id"] = "C1"
+        self.check("plan.json", code=2)
+        self.plan.pop()
+        self.plan[0]["page"] = 0
+        self.check("plan.json", code=2)

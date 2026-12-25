@@ -69,3 +69,13 @@ class Reconciliation(Case):
     def test_invalid_manifest(self):
         self.plan = []
         self.check("plan.json", code=2)
+
+    def test_same_input_and_quoting(self):
+        self.plan = {"before": "a", "after": "a"}
+        self.put("a", 'id,x\n01,"a""b\nc"\n')
+        self.check("plan.json", code=2)
+        self.plan["after"] = "b"
+        self.put("b", 'id,x\n01,"a""b\nc"\n')
+        self.check("plan.json")
+        self.put("b", 'id,x\n01,a"b\n')
+        self.check("plan.json", code=2)

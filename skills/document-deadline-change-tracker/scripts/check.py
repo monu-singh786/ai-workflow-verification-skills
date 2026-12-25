@@ -125,7 +125,7 @@ def main():
     old, a = snapshot(config["previous"])
     new, b = snapshot(config["current"], old)
     require(
-        a["source"] != b["source"] and (old or new),
+        not local(a["source"]).samefile(local(b["source"])) and (old or new),
         "need distinct versions and at least one entry",
     )
     changes = {}

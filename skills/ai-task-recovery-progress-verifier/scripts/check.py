@@ -111,7 +111,9 @@ def main():
             require(expected is None or valid_hash(expected), "invalid digest")
             actual = digest(path) if path.exists() else None
             status = (
-                "missing"
+                "previously_verified_missing"
+                if actual is None and expected is not None
+                else "missing"
                 if actual is None
                 else "unreviewed"
                 if expected is None
@@ -125,7 +127,9 @@ def main():
         if not blocked and kind == "local":
             if statuses == {"matched"}:
                 state = "completed"
-            elif statuses == {"missing"}:
+            elif statuses == {"missing"} and all(
+                value is None for value in outputs.values()
+            ):
                 state = "pending"
                 ready.append(key)
         results[key] = {
