@@ -115,3 +115,38 @@ class Organizer(Case):
         self.check("copy", "plan.json", code=2)
         self.plan[0]["target"] = "../oops"
         self.check("copy", "plan.json", code=2)
+
+
+class Reconciliation(Case):
+    slug = "csv-data-reconciliation-audit"
+
+    def test_literal_rows(self):
+        self.plan = {"before": "a", "after": "b"}
+        self.put("a", "id,x\n001,0\n001,0\n1,\n")
+        self.put("b", "id,x\n1,\n001,0\n001,0\n")
+        self.check("plan.json")
+        self.put("b", "id,x\n1,0\n001,\n1,\n")
+        result = self.check("plan.json", "--out", "new.json", code=1)
+        self.assertEqual(result["missing"], [{"row": ["001", "0"], "count": 2}])
+        self.assertEqual(json.loads((self.root / "new.json").read_text()), result)
+        self.check("plan.json", "--out", "new.json", code=2)
+
+    def test_left_join(self):
+        self.put("before.csv", "id\n01\n01\n")
+        self.put("lookup.csv", "id,x\n01,=1\n")
+        self.put("after.csv", "id,x\n01,=1\n01,=1\n")
+        self.check("plan.json")
+        self.put("lookup.csv", "id,x\n1,a\n")
+        self.put("after.csv", "id,x\n01,\n01,\n")
+        self.assertEqual(self.check("plan.json", code=1)["unmatched_keys"], {"01": 2})
+        self.put("lookup.csv", "id,x\n1,a\n1,b\n")
+        self.check("plan.json", code=2)
+
+    def test_malformed_and_schema(self):
+        self.plan = {"before": "a", "after": "b"}
+        self.put("a", "id,x\n1,y\n")
+        for bad in ["id,x\n1\n", "id,id\na,b\n", 'id,x\n1,"a\n', "id,x\n", ""]:
+            self.put("b", bad)
+            self.check("plan.json", code=2)
+        self.put("b", "x,id\n1,y\n")
+        self.assertFalse(self.check("plan.json", code=1)["rows_compared"])
