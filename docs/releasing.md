@@ -1,0 +1,8 @@
+# Release procedure
+
+1. Confirm owner, repository name, copyright holder and MIT terms. Review changes, issues, example provenance and open security concerns. Align the version in tools/release.py, all skill metadata and guides, release notes and changelog.
+2. Require a clean working tree. Review `git ls-files`, `git log --all --format=fuller --stat` and reachable file contents, including deleted files and author metadata. Check for secrets, usernames, private material and unintended paths. Never include .local or a copy of the working directory.
+3. Run the [build](../README.md) twice in new directories and compare SHA256SUMS. Review archive listings, example behavior, CI configuration and all new file access. Record the exact commit and hashes.
+4. Obtain release approval for that commit, destination, visibility and assets. Check for naming conflicts again. Only after approval create an empty repository, configure private vulnerability reporting and publish the approved branch without force. Verify the remote commit, enable the selected topics and check hosted CI before tagging.
+5. Create a tag at the approved commit. Open a [draft release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository), select pre-release for an rc version, attach the five ZIPs and SHA256SUMS and verify their hashes. Publish only within the approved scope. Check downloads and install one package in a clean environment.
+6. Triage real issues using synthetic reproductions. Add tests for confirmed regressions. Record fixes and limitations in the next release. If any reviewed bytes change, rebuild and obtain renewed approval.
