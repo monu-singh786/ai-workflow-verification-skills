@@ -1,0 +1,4 @@
+interface:
+  display_name: "Smart File Organizer & Integrity Checker"
+  short_description: "Plan copies and recheck interrupted file transfers"
+  default_prompt: "Use $smart-file-organizer-integrity-checker to preview a copy plan and flag conflicts before filing."
